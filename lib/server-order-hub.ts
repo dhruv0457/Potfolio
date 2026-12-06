@@ -38,11 +38,29 @@ interface ServerOrderHubState {
   storeFlushTimer: ReturnType<typeof setTimeout> | null;
 }
 
-const DATA_DIR = path.join(process.cwd(), '.data');
-const ORDERS_FILE = path.join(DATA_DIR, 'orders.json');
-const STORE_STATE_FILE = path.join(DATA_DIR, 'store-state.json');
 const MAX_ORDERS_IN_MEMORY = 10_000;
 const MAX_SSE_SUBSCRIBERS = 500;
+
+function isCloudflareWorkersRuntime(): boolean {
+  return (
+    process.env.CLOUDFLARE_WORKERS === 'true' ||
+    typeof (globalThis as { WebSocketPair?: unknown }).WebSocketPair !== 'undefined'
+  );
+}
+
+function getDiskPaths(): { dataDir: string; ordersFile: string; storeStateFile: string } | null {
+  if (isCloudflareWorkersRuntime()) return null;
+  try {
+    const dataDir = path.join(process.cwd(), '.data');
+    return {
+      dataDir,
+      ordersFile: path.join(dataDir, 'orders.json'),
+      storeStateFile: path.join(dataDir, 'store-state.json'),
+    };
+  } catch {
+    return null;
+  }
+}
 
 function computeEtag(serialized: string): string {
   return `"${crypto.createHash('sha1').update(serialized).digest('hex').slice(0, 20)}"`;
@@ -85,9 +103,12 @@ function getHub(): ServerOrderHubState {
 }
 
 function hydrateFromDisk(hub: ServerOrderHubState): void {
+  const paths = getDiskPaths();
+  if (!paths) return;
+
   try {
-    if (fs.existsSync(ORDERS_FILE)) {
-      const raw = fs.readFileSync(ORDERS_FILE, 'utf8');
+    if (fs.existsSync(paths.ordersFile)) {
+      const raw = fs.readFileSync(paths.ordersFile, 'utf8');
       const parsed = JSON.parse(raw) as Partial<PersistedOrdersFile>;
       if (Array.isArray(parsed.orders)) {
         for (const ord of parsed.orders) {
@@ -103,8 +124,8 @@ function hydrateFromDisk(hub: ServerOrderHubState): void {
   }
 
   try {
-    if (fs.existsSync(STORE_STATE_FILE)) {
-      const raw = fs.readFileSync(STORE_STATE_FILE, 'utf8');
+    if (fs.existsSync(paths.storeStateFile)) {
+      const raw = fs.readFileSync(paths.storeStateFile, 'utf8');
       const parsed = JSON.parse(raw) as Partial<SharedStoreStatePayload>;
       if (parsed && typeof parsed === 'object') {
         hub.storeState = {
@@ -123,9 +144,9 @@ function hydrateFromDisk(hub: ServerOrderHubState): void {
   }
 }
 
-function atomicWriteJson(targetPath: string, content: string): void {
+function atomicWriteJson(dataDir: string, targetPath: string, content: string): void {
   try {
-    fs.mkdirSync(DATA_DIR, { recursive: true, mode: 0o700 });
+    fs.mkdirSync(dataDir, { recursive: true, mode: 0o700 });
     const tmpPath = `${targetPath}.${process.pid}.${Date.now()}.tmp`;
     fs.writeFileSync(tmpPath, content, { encoding: 'utf8', mode: 0o600 });
     fs.renameSync(tmpPath, targetPath);
@@ -135,14 +156,15 @@ function atomicWriteJson(targetPath: string, content: string): void {
 }
 
 function scheduleOrdersFlush(hub: ServerOrderHubState): void {
-  if (hub.ordersFlushTimer) return;
+  const paths = getDiskPaths();
+  if (!paths || hub.ordersFlushTimer) return;
   hub.ordersFlushTimer = setTimeout(() => {
     hub.ordersFlushTimer = null;
     const payload: PersistedOrdersFile = {
       version: 1,
       orders: listServerOrders(),
     };
-    atomicWriteJson(ORDERS_FILE, JSON.stringify(payload));
+    atomicWriteJson(paths.dataDir, paths.ordersFile, JSON.stringify(payload));
   }, 150);
   if (typeof hub.ordersFlushTimer.unref === 'function') {
     hub.ordersFlushTimer.unref();
@@ -150,10 +172,11 @@ function scheduleOrdersFlush(hub: ServerOrderHubState): void {
 }
 
 function scheduleStoreFlush(hub: ServerOrderHubState): void {
-  if (hub.storeFlushTimer) return;
+  const paths = getDiskPaths();
+  if (!paths || hub.storeFlushTimer) return;
   hub.storeFlushTimer = setTimeout(() => {
     hub.storeFlushTimer = null;
-    atomicWriteJson(STORE_STATE_FILE, hub.storeStateJsonCache);
+    atomicWriteJson(paths.dataDir, paths.storeStateFile, hub.storeStateJsonCache);
   }, 150);
   if (typeof hub.storeFlushTimer.unref === 'function') {
     hub.storeFlushTimer.unref();
