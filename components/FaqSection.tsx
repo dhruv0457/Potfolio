@@ -1,0 +1,111 @@
+'use client';
+
+import { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
+
+interface FaqItem {
+  q: string;
+  a: string;
+}
+
+interface FaqSectionProps {
+  bulkOfferPercent?: number;
+  deliveryDaysLabel?: string;
+  deliveryDaysSubtext?: string;
+  freeShippingAbove?: number;
+}
+
+export default function FaqSection({
+  bulkOfferPercent = 20,
+  deliveryDaysLabel = '5–14 Days',
+  deliveryDaysSubtext = 'Rapid MVP & launch sprints',
+}: FaqSectionProps) {
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
+
+  const faqs: FaqItem[] = [
+    {
+      q: 'What is your primary full-stack technology stack?',
+      a: 'I specialize in Next.js (App Router), React 19, TypeScript, Tailwind CSS, Node.js, Express, PostgreSQL / Prisma, and Firebase (Cloud Firestore & Authentication). Every production app includes automated unit tests, responsive design, and clean Git version control.',
+    },
+    {
+      q: 'How do I commission a project or book a starter kit here?',
+      a: 'Browse Web Apps, UI & Studios, or Services, shortlist any case study or package into your Project Brief, and submit your details. You can choose "Schedule Call & Pay Later" to start with ₹0 upfront or reserve your sprint slot via zero-fee direct UPI.',
+    },
+    {
+      q: 'How does live project milestone tracking work?',
+      a: 'Every submitted project brief receives a unique Tracking ID (e.g., DG-2026-8419). Open "Track Project" in the top bar anytime to follow live progress across four stages: Brief Received, In Development, QA & Review, and Deployed Live.',
+    },
+    {
+      q: 'Are you available for full-time engineering roles as well as freelance builds?',
+      a: 'Yes! I am open to both full-time Full-Stack / Frontend Engineering roles and select freelance client projects. Feel free to email developerdhruv0457@gmail.com or submit a brief directly through this portfolio.',
+    },
+    {
+      q: 'How fast can you deliver a landing page or full-stack MVP?',
+      a: `Most Starter Kits and landing sites launch within ${deliveryDaysLabel} (${deliveryDaysSubtext}). Multi-sprint startup MVPs save up to ${bulkOfferPercent}% when booked together and ship weekly live staging links for review.`,
+    },
+    {
+      q: 'Do I receive full source-code ownership and post-launch support?',
+      a: 'Absolutely. Upon final milestone handover you receive 100% ownership of the private Git repository, deployment documentation, and a complimentary 14-day post-launch bug-fix warranty.',
+    },
+  ];
+
+  return (
+    <section
+      id="institutional-faq"
+      className="bg-[#F7F5EE] border-t-2 border-[#111827] [content-visibility:auto] [contain-intrinsic-size:1px_520px]"
+    >
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-18">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <div className="lg:col-span-4">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#0F766E]">
+              Portfolio &amp; Hiring FAQ
+            </p>
+            <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#111827] mt-2 [text-wrap:balance]">
+              Quick answers before we work together
+            </h2>
+            <p className="mt-3 text-sm text-[#4B5563] leading-relaxed">
+              Clear answers on my tech stack, sprint timelines, source-code ownership,
+              and live project tracking.
+            </p>
+          </div>
+
+          <div className="lg:col-span-8 space-y-3">
+            {faqs.map((item, idx) => {
+              const isOpen = openIndex === idx;
+              return (
+                <div
+                  key={item.q}
+                  className="bg-white border-2 border-[#111827] rounded-2xl shadow-[4px_4px_0px_#111827] overflow-hidden"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOpenIndex(isOpen ? null : idx)}
+                    aria-expanded={isOpen}
+                    className="w-full px-5 sm:px-6 py-4 text-left flex items-center justify-between gap-4 hover:bg-[#F7F5EE] transition-colors cursor-pointer"
+                  >
+                    <span className="font-display text-base sm:text-lg font-extrabold text-[#111827]">
+                      {item.q}
+                    </span>
+                    <span
+                      className={`w-8 h-8 rounded-full border-2 border-[#111827] flex items-center justify-center shrink-0 transition-transform duration-150 ${
+                        isOpen ? 'bg-[#D9F238] rotate-180' : 'bg-[#F7F5EE]'
+                      }`}
+                    >
+                      <ChevronDown className="w-4 h-4 text-[#111827] stroke-[2.25]" />
+                    </span>
+                  </button>
+
+                  {isOpen && (
+                    <div className="px-5 sm:px-6 pb-5 pt-3 text-sm leading-relaxed text-[#4B5563] border-t border-[#111827]/12">
+                      {item.a}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
