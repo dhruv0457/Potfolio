@@ -11,12 +11,8 @@ import {
   Gift,
   User,
   UserCheck,
-  ShieldCheck,
   Truck,
   MapPin,
-  Phone,
-  Mail,
-  Clock,
   Star,
   Camera,
   Search,
@@ -31,6 +27,7 @@ import OrderNotificationBell from './OrderNotificationBell';
 import type { OrderNotification } from './OrderAlertToast';
 import type { LegalTabId } from './LegalPolicyModal';
 import PortfolioProjectsSection from './PortfolioProjectsSection';
+import ProjectInquirySection from './ProjectInquirySection';
 import {
   LiveSaleTicker,
   SaleBannerCarousel,
@@ -121,6 +118,13 @@ import {
   resolveSmartMatchedProducts,
   type SmartSearchResponse,
 } from '@/lib/smart-search-types';
+import {
+  PRELIMINARY_LEADS_STORAGE_KEY,
+  parseStoredPreliminaryLeads,
+  prependPreliminaryLead,
+  removePreliminaryLead,
+  type PreliminaryLead,
+} from '@/lib/project-inquiry';
 
 function WhySectionSkeleton() {
   return (
@@ -228,6 +232,7 @@ export default function LandingPageApp() {
   const [quickToast, setQuickToast] = useState<string | null>(null);
   const [allStoreOrders, setAllStoreOrders] = useState<OrderRecord[]>([]);
   const [orderNotifications, setOrderNotifications] = useState<OrderNotification[]>([]);
+  const [preliminaryLeads, setPreliminaryLeads] = useState<PreliminaryLead[]>([]);
   const prevOrderStatusMapRef = useRef<Record<string, 1 | 2 | 3 | 4>>({});
 
   // Global cross-department search state (Stationery, Print Studio, Gifts)
@@ -259,6 +264,13 @@ export default function LandingPageApp() {
       setRecentSearches(readRecentSearches());
       setOrderNotifications(readStoredNotifications());
       setAllWishlists(readAllWishlists());
+      try {
+        setPreliminaryLeads(
+          parseStoredPreliminaryLeads(window.localStorage.getItem(PRELIMINARY_LEADS_STORAGE_KEY))
+        );
+      } catch {
+        setPreliminaryLeads([]);
+      }
     });
 
     const hydrateEncrypted = async () => {
@@ -1579,96 +1591,54 @@ export default function LandingPageApp() {
         tone="rose"
       />
 
-      {/* Direct Contact & Hiring Hub */}
-      <section
-        id="gwalior-contact"
-        className="bg-white border-b-2 border-[#111827] [content-visibility:auto] [contain-intrinsic-size:1px_460px]"
-      >
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-18">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-            <div className="lg:col-span-5 space-y-4">
-              <p className="text-xs font-mono font-bold uppercase tracking-[0.16em] text-[#0F766E]">
-                Work With Me · Freelance &amp; Full-Time
-              </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#111827] [text-wrap:balance]">
-                Let&apos;s Build Something Production-Ready
-              </h2>
-              <p className="text-sm sm:text-base text-[#4B5563] leading-relaxed">
-                Hiring a Full-Stack Next.js / TypeScript engineer or commissioning a web app,
-                storefront, or UI overhaul? Reach out directly by email or phone, or submit a
-                structured project brief from any track above.
-              </p>
-              <div className="pt-2 flex flex-wrap gap-3">
-                <a
-                  href={`mailto:${legal.supportEmail}`}
-                  className="tactile-btn inline-flex items-center gap-2 px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider bg-[#172554] text-[#F7F5EE] hover:bg-[#0F766E] rounded-full"
-                >
-                  <Mail className="w-3.5 h-3.5" />
-                  <span>Email Dhruv Gupta</span>
-                </a>
-                <a
-                  href={`tel:${legal.supportPhone.replace(/\s+/g, '')}`}
-                  className="tactile-btn inline-flex items-center gap-2 px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider bg-[#D9F238] text-[#111827] hover:bg-white rounded-full"
-                >
-                  <Phone className="w-3.5 h-3.5" />
-                  <span>Schedule a Call</span>
-                </a>
-              </div>
-            </div>
-
-            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="p-5 rounded-2xl bg-[#F7F5EE] border-2 border-[#111827] shadow-[4px_4px_0px_#111827]">
-                <MapPin className="w-5 h-5 text-[#1E40AF] mb-2.5" />
-                <p className="text-xs font-mono font-bold uppercase tracking-wider text-[#4B5563]">
-                  Location &amp; Remote Availability
-                </p>
-                <p className="mt-1.5 text-sm font-extrabold text-[#111827] leading-relaxed">
-                  {legal.registeredAddress}
-                </p>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-[#F7F5EE] border-2 border-[#111827] shadow-[4px_4px_0px_#111827]">
-                <Phone className="w-5 h-5 text-[#0F766E] mb-2.5" />
-                <p className="text-xs font-mono font-bold uppercase tracking-wider text-[#4B5563]">
-                  Direct Contact
-                </p>
-                <p className="mt-1.5 font-mono text-sm font-extrabold text-[#111827]">
-                  {legal.supportPhone}
-                </p>
-                <p className="mt-0.5 text-sm font-bold text-[#1E40AF] break-all">
-                  {legal.supportEmail}
-                </p>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-[#F7F5EE] border-2 border-[#111827] shadow-[4px_4px_0px_#111827]">
-                <Clock className="w-5 h-5 text-[#701A75] mb-2.5" />
-                <p className="text-xs font-mono font-bold uppercase tracking-wider text-[#4B5563]">
-                  Typical Sprint Turnaround
-                </p>
-                <p className="mt-1.5 text-sm font-extrabold text-[#111827]">
-                  {design.deliveryDaysLabel}
-                </p>
-                <p className="mt-0.5 text-xs text-[#4B5563]">
-                  {design.deliveryDaysSubtext}
-                </p>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-[#F7F5EE] border-2 border-[#111827] shadow-[4px_4px_0px_#111827]">
-                <ShieldCheck className="w-5 h-5 text-[#172554] mb-2.5" />
-                <p className="text-xs font-mono font-bold uppercase tracking-wider text-[#4B5563]">
-                  Core Engineering Stack
-                </p>
-                <p className="mt-1.5 font-mono text-sm font-extrabold text-[#111827]">
-                  Next.js · React · TS · Node
-                </p>
-                <p className="mt-0.5 text-xs text-[#4B5563]">
-                  Tailwind CSS · Firebase · PostgreSQL · Playwright
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* Dedicated Project Inquiry Form & Preliminary Leads State */}
+      <ProjectInquirySection
+        supportEmail={legal.supportEmail}
+        supportPhone={legal.supportPhone}
+        deliveryDaysLabel={design.deliveryDaysLabel}
+        defaultClientName={profile.isSignedIn ? profile.fullName : ''}
+        defaultClientEmail={profile.isSignedIn ? profile.email : ''}
+        leads={preliminaryLeads}
+        onSaveLead={(lead) => {
+          setPreliminaryLeads((prev) => {
+            const next = prependPreliminaryLead(prev, lead);
+            try {
+              window.localStorage.setItem(
+                PRELIMINARY_LEADS_STORAGE_KEY,
+                JSON.stringify(next)
+              );
+            } catch {
+              // ignore storage quota errors
+            }
+            return next;
+          });
+          showToast(`Saved preliminary lead ${lead.id} for ${lead.clientName}`);
+        }}
+        onRemoveLead={(leadId) => {
+          setPreliminaryLeads((prev) => {
+            const next = removePreliminaryLead(prev, leadId);
+            try {
+              window.localStorage.setItem(
+                PRELIMINARY_LEADS_STORAGE_KEY,
+                JSON.stringify(next)
+              );
+            } catch {
+              // ignore storage quota errors
+            }
+            return next;
+          });
+          showToast('Removed preliminary lead');
+        }}
+        onClearLeads={() => {
+          setPreliminaryLeads([]);
+          try {
+            window.localStorage.removeItem(PRELIMINARY_LEADS_STORAGE_KEY);
+          } catch {
+            // ignore storage quota errors
+          }
+          showToast('Cleared all saved preliminary leads');
+        }}
+      />
 
       {/* Lazy-Loaded Instant Collapsible FAQ */}
       <div ref={faqSentinelRef} className="min-h-[260px]">
