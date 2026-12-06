@@ -63,10 +63,13 @@ test('removeElementPatch and resetPageEdits isolate changes per route', () => {
   assert.equal(countTotalEdits(doc), 0);
 });
 
-test('sanitizeVisualEditsDocument rejects unsafe colors, shopkeeper routes, and clamps bounds', () => {
+test('sanitizeVisualEditsDocument rejects unsafe colors, admin routes, and clamps bounds', () => {
   const dirty = {
     version: 1,
     pages: {
+      '/admin': {
+        'button:nth-of-type(1)': { text: 'Injected' },
+      },
       '/shopkeeper': {
         'button:nth-of-type(1)': { text: 'Injected' },
       },
@@ -85,6 +88,7 @@ test('sanitizeVisualEditsDocument rejects unsafe colors, shopkeeper routes, and 
   };
 
   const clean = sanitizeVisualEditsDocument(dirty);
+  assert.equal(clean.pages['/admin'], undefined);
   assert.equal(clean.pages['/shopkeeper'], undefined);
   const patch = clean.pages['/']['a:nth-of-type(1)'];
   assert.equal(patch.text, 'Stationary Customer');

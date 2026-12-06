@@ -61,6 +61,7 @@ function isInsideStudioIframe(): boolean {
     if (window.parent.location.origin !== window.location.origin) return false;
     return (
       window.location.search.includes('tc_designer=1') ||
+      window.parent.location.pathname.startsWith('/admin') ||
       window.parent.location.pathname.startsWith('/shopkeeper')
     );
   } catch {
@@ -241,7 +242,7 @@ export default function VisualEditsRuntime() {
 
   const applyCurrentPageEdits = useCallback(() => {
     if (typeof document === 'undefined') return;
-    if (routeRef.current.startsWith('/shopkeeper')) return;
+    if (routeRef.current.startsWith('/admin') || routeRef.current.startsWith('/shopkeeper')) return;
 
     // Never stomp an element while the shopkeeper is actively typing inside it
     const activeEditingSelector = inlineEditingElRef.current?.selector;
@@ -410,7 +411,7 @@ export default function VisualEditsRuntime() {
 
   // Detect studio iframe mode, hydrate initial stored edits, and wait until page load settles
   useEffect(() => {
-    if (route.startsWith('/shopkeeper')) return;
+    if (route.startsWith('/admin') || route.startsWith('/shopkeeper')) return;
 
     let active = true;
     const studioFlag = isInsideStudioIframe();
@@ -460,7 +461,7 @@ export default function VisualEditsRuntime() {
 
   // Apply edits whenever docState, route, or mode changes + observe client re-renders only when needed
   useEffect(() => {
-    if (route.startsWith('/shopkeeper')) return;
+    if (route.startsWith('/admin') || route.startsWith('/shopkeeper')) return;
     if (!pageHydrated) return;
 
     const routePatches = docState.pages[route];

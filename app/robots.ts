@@ -22,7 +22,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: ['/', '/stationery', '/print', '/gifts'],
-        disallow: ['/shopkeeper', '/shopkeeper/', '/api/'],
+        disallow: ['/admin', '/admin/', '/api/'],
       },
     ],
     ...(baseUrl ? { sitemap: `${baseUrl}/sitemap.xml` } : {}),

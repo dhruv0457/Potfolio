@@ -122,7 +122,7 @@ export const PORTFOLIO_PROJECTS: readonly PortfolioProject[] = [
     imageKey: 'pen',
     accentHex: '#1E40AF',
     caseStudyHref: '/stationery?product=australis-engraved-fountain-pen',
-    liveDemoHref: '/shopkeeper',
+    liveDemoHref: '/admin',
     repoUrl: 'https://github.com/dhruvgupta-dev/realtime-ops-control-hub',
     featured: false,
   },

@@ -260,7 +260,7 @@ export function sanitizeVisualEditsDocument(raw: unknown): VisualSiteEditsDocume
         continue;
       }
       const normRoute = normalizeRoutePath(routeKey);
-      if (normRoute.startsWith('/shopkeeper')) continue;
+      if (normRoute.startsWith('/admin') || normRoute.startsWith('/shopkeeper')) continue;
       if (!entries || typeof entries !== 'object' || Array.isArray(entries)) continue;
 
       const cleanPage: PageVisualEdits = {};
@@ -299,7 +299,12 @@ export function mergeElementPatch(
   patch: Partial<ElementPatch>
 ): VisualSiteEditsDocument {
   const normRoute = normalizeRoutePath(route);
-  if (!selector || selector.length > MAX_SELECTOR_LENGTH || normRoute.startsWith('/shopkeeper')) {
+  if (
+    !selector ||
+    selector.length > MAX_SELECTOR_LENGTH ||
+    normRoute.startsWith('/admin') ||
+    normRoute.startsWith('/shopkeeper')
+  ) {
     return doc;
   }
 
